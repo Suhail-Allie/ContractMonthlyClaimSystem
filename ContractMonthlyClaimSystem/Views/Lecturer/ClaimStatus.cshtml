@@ -1,0 +1,203 @@
+﻿@model List<ContractMonthlyClaimSystem.Models.Claim>
+
+@{
+    ViewData["Title"] = "Administrator - Claims Status";
+}
+
+<h2>Administrator - Claims Status</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h4>No claims submitted yet.</h4>
+        <p>Start by <a asp-action="SubmitClaim" class="alert-link">submitting your first claim</a>.</p>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var claim in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Claim #@claim.Id</h5>
+                            <span class="badge @GetStatusBadgeClass(claim.Status)">
+                                @claim.Status
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <small class="text-muted">Submitted: @claim.SubmissionDate.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Lecturer:</strong> @claim.LecturerName
+                            </div>
+                            <div class="col-6">
+                                <strong>Hours:</strong> @claim.HoursWorked
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>Rate:</strong> R @claim.HourlyRate
+                            </div>
+                            <div class="col-6">
+                                <strong>Total:</strong> <span class="text-success">R @claim.TotalAmount</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(claim.Notes))
+                        {
+                            <div class="mt-2">
+                                <strong>Notes:</strong> @claim.Notes
+                            </div>
+                        }
+
+                        @if (claim.HasDocument)
+                        {
+                            <div class="mt-2">
+                                <strong>Document:</strong>
+                                <a href="@Url.Action("DownloadDocument", new { id = claim.Id })"
+                                   class="btn btn-outline-primary btn-sm"
+                                   target="_blank">
+                                    <i class="fas fa-download"></i> @claim.DocumentFileName
+                                </a>
+                            </div>
+                        }
+
+                        <!-- Status Progress Bar -->
+                        <div class="mt-3">
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar @GetProgressBarClass(claim.Status)"
+                                     style="width: @GetProgressPercentage(claim.Status)%">
+                                </div>
+                            </div>
+                            <small class="text-muted">@GetProgressText(claim.Status)</small>
+                        </div>
+
+                        <!-- Status History -->
+                        <div class="mt-3">
+                            <h6>Status History:</h6>
+                            <div class="status-timeline">
+                                @foreach (var history in claim.StatusHistory.OrderBy(h => h.UpdateDate))
+                                {
+                                    <div class="status-item">
+                                        <small>
+                                            <strong>@history.Status</strong> -
+                                            @history.UpdateDate.ToString("dd/MM/yyyy HH:mm")
+                                            @if (!string.IsNullOrEmpty(history.UpdatedBy))
+                                            {
+                                                <text>by @history.UpdatedBy</text>
+                                            }
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <!-- Status Update Forms -->
+                        @if (claim.Status == ContractMonthlyClaimSystem.Models.ClaimStatus.Pending)
+                        {
+                            <div class="btn-group w-100" role="group">
+                                <form method="post" asp-action="UpdateClaimStatus" class="d-inline">
+                                    <input type="hidden" name="id" value="@claim.Id" />
+                                    <input type="hidden" name="newStatus" value="@ContractMonthlyClaimSystem.Models.ClaimStatus.Approved" />
+                                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                </form>
+                                <form method="post" asp-action="UpdateClaimStatus" class="d-inline">
+                                    <input type="hidden" name="id" value="@claim.Id" />
+                                    <input type="hidden" name="newStatus" value="@ContractMonthlyClaimSystem.Models.ClaimStatus.Rejected" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center">
+                                <small class="text-muted">Final Status - @claim.Status</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@functions {
+    string GetStatusBadgeClass(ContractMonthlyClaimSystem.Models.ClaimStatus status)
+    {
+        return status switch
+        {
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Pending => "bg-warning",
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Approved => "bg-success",
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Rejected => "bg-danger",
+            _ => "bg-secondary",
+        };
+    }
+
+    string GetProgressBarClass(ContractMonthlyClaimSystem.Models.ClaimStatus status)
+    {
+        return status switch
+        {
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Pending => "bg-warning",
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Approved => "bg-success",
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Rejected => "bg-danger",
+            _ => "bg-secondary",
+        };
+    }
+
+    int GetProgressPercentage(ContractMonthlyClaimSystem.Models.ClaimStatus status)
+    {
+        return status switch
+        {
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Pending => 50,
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Approved => 100,
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Rejected => 100,
+            _ => 0,
+        };
+    }
+
+    string GetProgressText(ContractMonthlyClaimSystem.Models.ClaimStatus status)
+    {
+        return status switch
+        {
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Pending => "Under Review - 50% Complete",
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Approved => "Approved - 100% Complete",
+            ContractMonthlyClaimSystem.Models.ClaimStatus.Rejected => "Rejected - Process Complete",
+            _ => "Unknown Status",
+        };
+    }
+}
+
+<style>
+    .status-timeline {
+        border-left: 2px solid #dee2e6;
+        margin-left: 10px;
+        padding-left: 15px;
+    }
+
+    .status-item {
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+        .status-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+</style>

@@ -1,0 +1,139 @@
+﻿@model ContractMonthlyClaimSystem.Models.LecturerProfile
+
+@{
+    ViewData["Title"] = "Add New Lecturer";
+}
+
+<h2>Add New Lecturer</h2>
+
+<form asp-action="AddLecturer" method="post" id="lecturerForm">
+    @Html.AntiForgeryToken()
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="EmployeeId"></label>
+                <input asp-for="EmployeeId" class="form-control" placeholder="e.g., EMP001" />
+                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="FullName"></label>
+                <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="lecturer@university.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="PhoneNumber"></label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="+27 12 345 6789" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="Department"></label>
+                <select asp-for="Department" class="form-control">
+                    <option value="">Select Department</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Business">Business</option>
+                    <option value="Humanities">Humanities</option>
+                </select>
+                <span asp-validation-for="Department" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="DefaultHourlyRate"></label>
+                <div class="input-group">
+                    <span class="input-group-text">R</span>
+                    <input asp-for="DefaultHourlyRate" class="form-control" placeholder="350.00" />
+                </div>
+                <span asp-validation-for="DefaultHourlyRate" class="text-danger"></span>
+                <small class="form-text text-muted">Standard hourly rate for this lecturer</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="HireDate"></label>
+                <input asp-for="HireDate" type="date" class="form-control" />
+                <span asp-validation-for="HireDate" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label asp-for="IsActive"></label>
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label class="form-check-label" asp-for="IsActive">
+                        Active Lecturer
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group mt-4">
+        <button type="submit" class="btn btn-success btn-lg">
+            <i class="fas fa-save"></i> Add Lecturer
+        </button>
+        <a asp-action="LecturerManagement" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function() {
+            // Set default hire date to today
+            const today = new Date().toISOString().split('T')[0];
+            $('#HireDate').val(today);
+
+            // Real-time validation
+            $('#lecturerForm').on('input', function() {
+                validateForm();
+            });
+
+            function validateForm() {
+                const employeeId = $('#EmployeeId').val();
+                const fullName = $('#FullName').val();
+                const email = $('#Email').val();
+                const rate = parseFloat($('#DefaultHourlyRate').val()) || 0;
+
+                let isValid = employeeId && fullName && email && rate > 0;
+
+                if (rate > 500) {
+                    isValid = false;
+                    $('#DefaultHourlyRate').addClass('is-invalid');
+                } else {
+                    $('#DefaultHourlyRate').removeClass('is-invalid');
+                }
+
+                $('button[type="submit"]').prop('disabled', !isValid);
+            }
+
+            validateForm();
+        });
+    </script>
+}

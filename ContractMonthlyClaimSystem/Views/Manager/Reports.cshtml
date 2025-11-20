@@ -1,0 +1,168 @@
+﻿@model List<ContractMonthlyClaimSystem.Models.Claim>
+
+@{
+    ViewData["Title"] = "Management Reports";
+}
+
+<h2>Management Reports & Analytics</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Claims</h5>
+                <h2 class="card-text">@ViewBag.TotalClaims</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Approved Claims</h5>
+                <h2 class="card-text">@ViewBag.ApprovedClaims</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Total Amount</h5>
+                <h2 class="card-text">R @ViewBag.TotalAmount.ToString("N2")</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Average Claim</h5>
+                <h2 class="card-text">R @ViewBag.AverageAmount.ToString("N2")</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Monthly Claims Overview</h5>
+            </div>
+            <div class="card-body">
+                <div id="monthlyChart" style="height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-primary w-100 mb-2" onclick="generateMonthlyReport()">
+                    <i class="fas fa-chart-bar"></i> Generate Monthly Report
+                </button>
+                <button class="btn btn-success w-100 mb-2" onclick="exportData()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <a asp-action="Dashboard" class="btn btn-secondary w-100">
+                    <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">Recent Approved Claims</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Lecturer</th>
+                    <th>Approval Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var claim in Model.Where(c => c.Status == ContractMonthlyClaimSystem.Models.ClaimStatus.Approved).Take(10))
+                {
+                    <tr>
+                        <td>#@claim.Id</td>
+                        <td>@claim.LecturerName</td>
+                        <td>@claim.StatusHistory.Last().UpdateDate.ToString("dd/MM/yyyy")</td>
+                        <td>R @claim.TotalAmount.ToString("N2")</td>
+                        <td><span class="badge bg-success">@claim.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function generateMonthlyReport() {
+            $.get('/Manager/GenerateMonthlyReport', function(data) {
+                alert('Monthly report generated successfully!\nTotal periods: ' + data.length);
+                updateChart(data);
+            });
+        }
+
+        function updateChart(data) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(d => d.Period),
+                    datasets: [{
+                        label: 'Total Amount (R)',
+                        data: data.map(d => d.TotalAmount),
+                        backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'R ' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportData() {
+            // Simple data export simulation
+            const data = @Html.Raw(Json.Serialize(Model.Where(c => c.Status == ContractMonthlyClaimSystem.Models.ClaimStatus.Approved).Take(5)));
+            let csv = 'ClaimID,Lecturer,Amount,Status\n';
+            data.forEach(claim => {
+                csv += `${claim.id},${claim.lecturerName},${claim.totalAmount},${claim.status}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'management_report.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Load initial chart data
+        $(document).ready(function() {
+            generateMonthlyReport();
+        });
+    </script>
+}

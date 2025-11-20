@@ -1,0 +1,116 @@
+﻿@model List<ContractMonthlyClaimSystem.Models.LecturerProfile>
+
+@{
+    ViewData["Title"] = "Lecturer Management";
+}
+
+<h2>Lecturer Management</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <a asp-action="AddLecturer" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add New Lecturer
+        </a>
+        <a href="#" class="btn btn-outline-primary" id="exportButton">
+            <i class="fas fa-download"></i> Export Data
+        </a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <h4>No lecturers found.</h4>
+        <p>Start by adding lecturers to the system.</p>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Lecturer Directory</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Phone</th>
+                            <th>Hourly Rate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lecturer in Model)
+                        {
+                            <tr>
+                                <td>@lecturer.EmployeeId</td>
+                                <td>@lecturer.FullName</td>
+                                <td>@lecturer.Email</td>
+                                <td>@lecturer.Department</td>
+                                <td>@lecturer.PhoneNumber</td>
+                                <td>R @lecturer.DefaultHourlyRate.ToString("N2")</td>
+                                <td>
+                                    <span class="badge @(lecturer.IsActive ? "bg-success" : "bg-secondary")">
+                                        @(lecturer.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-action="EditLecturer" asp-route-id="@lecturer.Id" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="#" class="btn btn-info btn-sm view-details" data-id="@lecturer.Id" data-name="@lecturer.FullName" data-email="@lecturer.Email">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listener for export button
+            document.getElementById('exportButton').addEventListener('click', function() {
+                alert('Export functionality would download a CSV file with all lecturer data.');
+            });
+
+            // Add event listeners for view details buttons
+            var viewButtons = document.querySelectorAll('.view-details');
+            viewButtons.forEach(function(button) {
+                button.addEventListener('click', function() {
+                    var id = this.getAttribute('data-id');
+                    var name = this.getAttribute('data-name');
+                    var email = this.getAttribute('data-email');
+
+                    var details = 'Lecturer Details:\n\n' +
+                                 'ID: ' + id + '\n' +
+                                 'Name: ' + name + '\n' +
+                                 'Email: ' + email + '\n' +
+                                 'Department: ' + (this.closest('tr').cells[3].textContent) + '\n' +
+                                 'Status: ' + (this.closest('tr').cells[6].textContent.trim()) + '\n\n' +
+                                 'Full details would be shown here in a real application.';
+                    alert(details);
+                });
+            });
+        });
+    </script>
+}

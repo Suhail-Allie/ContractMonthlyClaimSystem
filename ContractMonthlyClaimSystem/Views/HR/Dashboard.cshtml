@@ -1,0 +1,158 @@
+﻿@{
+    ViewData["Title"] = "HR Dashboard";
+}
+
+<h2>HR Dashboard - System Overview</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Lecturers</h5>
+                <h2 class="card-text">@ViewBag.TotalLecturers</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Total Claims</h5>
+                <h2 class="card-text">@ViewBag.TotalClaims</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Pending Claims</h5>
+                <h2 class="card-text">@ViewBag.PendingClaims</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Total Invoices</h5>
+                <h2 class="card-text">@ViewBag.TotalInvoices</h2>
+                <small>Amount: R @ViewBag.TotalInvoiceAmount.ToString("N2")</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="LecturerManagement" class="btn btn-primary btn-lg">
+                        <i class="fas fa-users"></i> Manage Lecturers
+                    </a>
+                    <a asp-action="InvoiceManagement" class="btn btn-success btn-lg">
+                        <i class="fas fa-file-invoice"></i> Invoice Management
+                    </a>
+                    <a asp-action="ClaimsOverview" class="btn btn-info btn-lg">
+                        <i class="fas fa-list"></i> Claims Overview
+                    </a>
+                    <button type="button" class="btn btn-warning btn-lg" id="reportButton">
+                        <i class="fas fa-chart-pie"></i> Generate System Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">System Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-action="ExportClaimsData" class="btn btn-outline-primary">
+                        <i class="fas fa-download"></i> Export Claims Data
+                    </a>
+                    <button type="button" class="btn btn-outline-success" id="invoiceReportButton">
+                        <i class="fas fa-file-excel"></i> Invoice Report
+                    </button>
+                    <button type="button" class="btn btn-outline-info" id="analyticsButton">
+                        <i class="fas fa-chart-line"></i> View Analytics
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">Recent System Activity</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Recent Claims</h6>
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Pending Review
+                        <span class="badge bg-warning rounded-pill">@ViewBag.PendingClaims</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Approved This Month
+                        <span class="badge bg-success rounded-pill">@(ViewBag.TotalClaims - ViewBag.PendingClaims)</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Financial Summary</h6>
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Total Processed
+                        <span class="text-success">R @ViewBag.TotalInvoiceAmount.ToString("N2")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Average Claim
+                        <span>R @((ViewBag.TotalClaims > 0 ? ViewBag.TotalInvoiceAmount / ViewBag.TotalClaims : 0).ToString("N2"))</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // System Report Button
+            var reportButton = document.getElementById('reportButton');
+            if (reportButton) {
+                reportButton.addEventListener('click', function() {
+                    alert('System Report Generated!\n\nTotal Lecturers: @ViewBag.TotalLecturers\nTotal Claims: @ViewBag.TotalClaims\nPending Claims: @ViewBag.PendingClaims\nTotal Amount: R @ViewBag.TotalInvoiceAmount.ToString("N2")');
+                });
+            }
+
+            // Invoice Report Button
+            var invoiceReportButton = document.getElementById('invoiceReportButton');
+            if (invoiceReportButton) {
+                invoiceReportButton.addEventListener('click', function() {
+                    alert('Invoice Report Generated!\n\nTotal Invoices: @ViewBag.TotalInvoices\nTotal Amount: R @ViewBag.TotalInvoiceAmount.ToString("N2")');
+                });
+            }
+
+            // Analytics Button
+            var analyticsButton = document.getElementById('analyticsButton');
+            if (analyticsButton) {
+                analyticsButton.addEventListener('click', function() {
+                    var analyticsText = 'System Analytics:\n\n' +
+                        'Total Lecturers: @ViewBag.TotalLecturers\n' +
+                        'Total Claims: @ViewBag.TotalClaims\n' +
+                        'Pending Claims: @ViewBag.PendingClaims\n' +
+                        'Total Processed: R @ViewBag.TotalInvoiceAmount.ToString("N2")';
+                    alert(analyticsText);
+                });
+            }
+        });
+    </script>
+}
